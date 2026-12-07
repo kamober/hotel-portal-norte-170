@@ -278,7 +278,7 @@ function bindOnce(){
 function onInput(e){
   const t = e.target;
   if(t.type==="file") { if(t.dataset.pay){ if(e.type==="change") payPick(t); return; } if(e.type==="change") upload(t); return; }
-  if(t.id==="consent"){ S.consent=t.checked; return; }
+  if(t.id==="consent"){ S.consent=t.checked; const l=t.closest("label"); l&&l.classList.remove("need"); return; }
   if(t.dataset.t){ S.trip[t.dataset.t]=t.value; saveDraft(); return; }
   if(t.dataset.i!=null && t.dataset.k){ const p=S.people[+t.dataset.i]; p[t.dataset.k]=t.value;
     if(t.dataset.k==="first"||t.dataset.k==="last"){ const h=t.closest(".person").querySelector("h3"); h.textContent=((p.first||"")+" "+(p.last||"")).trim()||"Datos de la persona"; }
@@ -318,7 +318,7 @@ async function submit(){
   const err=$("#ciErr"), btn=$("#send"); err.innerHTML="";
   if(busy.size){ err.innerHTML=`<div class="note warn">Espera a que terminen de subir las fotos.</div>`; return; }
   const v=validate();
-  if(v){ err.innerHTML=`<div class="note bad">${esc(v[1])}</div>`; const el=v[0]>=0?document.querySelector(`[data-person="${v[0]}"]`):$("#consent"); el&&el.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  if(v){ err.innerHTML=`<div class="note bad">${esc(v[1])}</div>`; const el=v[0]>=0?document.querySelector(`[data-person="${v[0]}"]`):$("#consent"); el&&el.scrollIntoView({behavior:"smooth",block:"center"}); if(v[0]<0){ const l=el&&el.closest("label"); l&&l.classList.add("need"); } return; }
   btn.disabled=true; btn.textContent="Enviando…";
   try{
     const people=S.people.map(({_titular,...p})=>p);

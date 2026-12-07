@@ -52,7 +52,9 @@ input,select,textarea{font:inherit;color:var(--fg);background:var(--surface);bor
 textarea{resize:vertical;min-height:70px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);font-weight:500;min-width:0}
 label.f.chk{flex-direction:row;align-items:flex-start;gap:8px;color:var(--fg);font-weight:400;font-size:.85rem}
-label.f.chk input{width:auto;margin-top:3px}
+label.f.chk input,input[type=checkbox],input[type=radio]{-webkit-appearance:auto;appearance:auto;flex:0 0 auto;width:22px;height:22px;min-width:22px;padding:0;margin:1px 0 0;border:0;border-radius:4px;background:none;accent-color:var(--blue,#1E74F0);cursor:pointer}
+label.f.chk{cursor:pointer;-webkit-tap-highlight-color:transparent;padding:6px 0}
+label.f.chk.need{outline:2px solid #E3261C;outline-offset:4px;border-radius:8px}
 .grid{display:grid;gap:12px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
