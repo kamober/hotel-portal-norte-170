@@ -220,6 +220,16 @@ Botón **+ Reserva de grupo** (o la casilla «Varias habitaciones» en *Nueva re
 - Al editar una, la casilla «Aplicar … a las N habitaciones» cambia fechas, hora de llegada, titular, canal y estado en todo el grupo.
 - Llega **un solo aviso** (correo y WhatsApp) con el resumen del grupo, no uno por habitación.
 
+## Claude por voz (conector MCP)
+
+`netlify/functions/mcp.mjs` es un servidor MCP en `/mcp/<token>`, para registrar gastos y abonos hablando con Claude.
+
+1. En el panel, **Alojamiento → Claude por voz → Mostrar enlace del conector** y copiarlo.
+2. En claude.ai (computador): **Configuración → Conectores → Agregar conector personalizado**. Ponerle un nombre («Portal Norte 170») y pegar el enlace.
+3. En la app de Claude del celular, dictar: «Registra un gasto de 85 mil de aseo», «Abono de 150 mil de Ana Ruiz por Nequi», «¿Cómo va el hotel este mes?».
+
+Herramientas: `registrar_gasto`, `listar_gastos`, `corregir_gasto`, `eliminar_gasto`, `buscar_reservas`, `registrar_abono`, `resumen_finanzas`. El enlace es secreto. «Generar uno nuevo» invalida el anterior (se guarda en Blobs, clave `mcp/token`).
+
 ## Pagos con comprobante
 
 - **El huésped** entra a su enlace de reserva y, en «Pagos», ve los medios de pago del hotel (el campo «Medios de pago» de la ficha del alojamiento) y su saldo. Ahí sube la foto del comprobante con el valor, el medio, la fecha y la referencia. El pago queda **por verificar** y te llega un WhatsApp y un correo.

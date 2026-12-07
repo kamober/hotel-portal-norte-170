@@ -574,6 +574,13 @@ async function handleAdmin(req, parts, store) {
     return json({ hotel, rooms, guests, reservations, requests, messages, expenses, links, today: todayBogota() });
   }
 
+  // Conector de Claude (MCP): enlace secreto para registrar gastos y abonos hablando con Claude.
+  if (kind === "mcp" && (m === "GET" || m === "POST")) {
+    let cur = await store.get("mcp/token", { type: "json" });
+    if (!cur || m === "POST") { cur = { token: randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""), at: new Date().toISOString() }; await store.setJSON("mcp/token", cur); }
+    return json({ url: notifier.baseUrl(req) + "/mcp/" + cur.token, at: cur.at });
+  }
+
   if (kind === "link" && m === "GET" && id && ID_RE.test(id)) {
     if (!secret()) return fail(500, "Falta la variable TOKEN_SECRET en Netlify.");
     return json({ link: guestPath(id) });

@@ -359,6 +359,7 @@ function renderHotel(){
   <div class="panel" id="icalCard"></div>
   <div class="panel" id="waCard"></div>
   <div class="panel" id="tgCard"></div>
+  <div class="panel" id="mcpCard"></div>
   <div class="panel" id="notifyCard"></div>
   <div class="panel" id="contractCard"></div>
   <div class="facts">
@@ -390,7 +391,7 @@ function renderHotel(){
     <div class="panel"><h3>Fuentes consultadas</h3><ul class="plain" style="margin-top:10px">${(h.sources||[]).map(s=>`<li>${link(s.url,s.title)}</li>`).join("")}</ul>
       ${h.taxNote?`<p class="muted" style="font-size:.8rem;margin:10px 0 0">${esc(h.taxNote)}</p>`:""}</div>
   </div>`;
-  renderGcal(); renderIcal(); renderWa(); renderTg(); renderNotify(); loadContractCard();
+  renderGcal(); renderIcal(); renderWa(); renderTg(); renderMcp(); renderNotify(); loadContractCard();
 }
 
 /* ---------- reserva: formulario ---------- */
@@ -1414,6 +1415,22 @@ function renderWa(){
 }
 
 /* ---------- bot de Telegram ---------- */
+/* ---------- conector de Claude (voz) ---------- */
+function renderMcp(){
+  const box=$("#mcpCard"); if(!box) return;
+  box.innerHTML=`<div class="toolbar"><div><div class="eyebrow">Claude por voz</div><b>Registrar gastos y abonos hablando con Claude</b></div><span class="pill">Conector</span></div>
+    <p class="muted" style="font-size:.86rem;margin:.4em 0 .8em">Agrega este enlace en Claude como conector personalizado (en el computador: Configuración → Conectores → Agregar conector personalizado). Después, desde la app de Claude en el celular, dicta por ejemplo: <i>«Registra un gasto de 85 mil de aseo, detergente y cloro en el Éxito»</i> o <i>«¿Cómo va el hotel este mes?»</i>.</p>
+    <div id="mcpUrl"><button class="btn primary" id="mcpShow">Mostrar enlace del conector</button></div>
+    <p class="muted" style="font-size:.78rem;margin:.6em 0 0">El enlace es secreto: quien lo tenga puede registrar y consultar finanzas. Si se filtra, genera uno nuevo (el anterior deja de funcionar).</p>`;
+  const show=async(regen)=>{ const u=$("#mcpUrl"); u.innerHTML=`<span class="muted">Generando…</span>`;
+    try{ const r=await api(regen?"POST":"GET","admin/mcp");
+      u.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="mcpIn" readonly value="${esc(r.url)}" style="flex:1;min-width:220px;font-family:var(--mono);font-size:.78rem">
+        <button class="btn primary" id="mcpCopy">Copiar</button><button class="btn danger" id="mcpNew">Generar uno nuevo</button></div>`;
+      $("#mcpCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(r.url); toast("Enlace copiado"); }catch(_){ $("#mcpIn").select(); document.execCommand("copy"); toast("Enlace copiado"); } };
+      confirmBtn($("#mcpNew"),"Toca otra vez: el enlace anterior dejará de funcionar",()=>show(true));
+    }catch(e){ u.innerHTML=`<div class="note bad">${esc(e.message)}</div>`; } };
+  $("#mcpShow").onclick=()=>show(false);
+}
 async function loadTg(){ try{ S.tg=await api("GET","admin/telegram/status"); }catch(_){ S.tg={error:true}; } renderTg(); }
 function renderTg(){
   const box=$("#tgCard"); if(!box) return;
